@@ -1,0 +1,16 @@
+{
+  "total_episodes": 1,
+  "total_frames": 50,
+  "joint_names": [
+    "shoulder_pan",
+    "shoulder_lift",
+    "elbow_flex",
+    "wrist_flex",
+    "wrist_roll",
+    "gripper"
+  ],
+  "created_at": "2025-09-27 23:50:50",
+  "episode_lengths": [
+    50
+  ]
+}

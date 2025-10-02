@@ -1,0 +1,52 @@
+<!-- Simplified SO101 robot body using basic geometries -->
+<body name="base" pos="0 0 0.40" quat="1 0 0 0" childclass="so101_simple">
+  <inertial pos="0 0 0.03" mass="0.147" diaginertia="0.001 0.001 0.001"/>
+  <geom type="cylinder" size="0.04 0.02" pos="0 0 0" class="visual"/>
+  <geom type="cylinder" size="0.04 0.02" pos="0 0 0" class="collision"/>
+  
+  <body name="shoulder" pos="0.04 0 0.06" quat="0 0 -1 0">
+    <joint axis="0 0 1" name="shoulder_pan" type="hinge" range="-1.92 1.92" class="sts3215"/>
+    <inertial pos="-0.03 0 -0.03" mass="0.1" diaginertia="0.0001 0.0001 0.0001"/>
+    <geom type="box" size="0.02 0.02 0.03" pos="0 0 0" class="visual"/>
+    <geom type="box" size="0.02 0.02 0.03" pos="0 0 0" class="collision"/>
+    
+    <body name="upper_arm" pos="-0.03 -0.02 -0.05" quat="0.5 -0.5 -0.5 -0.5">
+      <joint axis="0 0 1" name="shoulder_lift" type="hinge" range="-1.75 1.75" class="sts3215"/>
+      <inertial pos="-0.09 0 0.02" mass="0.103" diaginertia="0.0001 0.0001 0.0001"/>
+      <geom type="capsule" fromto="0 0 0 -0.11 0 0" size="0.015" class="visual"/>
+      <geom type="capsule" fromto="0 0 0 -0.11 0 0" size="0.015" class="collision"/>
+      
+      <body name="lower_arm" pos="-0.11 -0.03 0" quat="0.707 0 0 0.707">
+        <joint axis="0 0 1" name="elbow_flex" type="hinge" range="-1.69 1.69" class="sts3215"/>
+        <inertial pos="-0.1 0 0.02" mass="0.104" diaginertia="0.0001 0.0001 0.0001"/>
+        <geom type="capsule" fromto="0 0 0 -0.13 0 0" size="0.012" class="visual"/>
+        <geom type="capsule" fromto="0 0 0 -0.13 0 0" size="0.012" class="collision"/>
+        
+        <body name="wrist" pos="-0.13 0.005 0" quat="0.707 0 0 -0.707">
+          <joint axis="0 0 1" name="wrist_flex" type="hinge" range="-1.66 1.66" class="sts3215"/>
+          <inertial pos="0 -0.04 0.03" mass="0.079" diaginertia="0.00005 0.00005 0.00005"/>
+          <geom type="cylinder" size="0.015 0.02" pos="0 -0.02 0" class="visual"/>
+          <geom type="cylinder" size="0.015 0.02" pos="0 -0.02 0" class="collision"/>
+          
+          <body name="gripper" pos="0 -0.06 0.02" quat="0.017 -0.017 0.707 0.707">
+            <joint axis="0 0 1" name="wrist_roll" type="hinge" range="-2.74 2.84" class="sts3215"/>
+            <inertial pos="0 0 -0.025" mass="0.087" diaginertia="0.00005 0.00005 0.00005"/>
+            <geom type="box" size="0.02 0.02 0.01" pos="0 0 -0.01" class="visual"/>
+            <geom type="box" size="0.02 0.02 0.01" pos="0 0 -0.01" class="collision"/>
+            
+            <!-- Simplified gripper jaws -->
+            <geom name="gripper_left" type="box" pos="0.02 0.018 -0.01" size="0.01 0.005 0.02" class="collision"/>
+            <geom name="gripper_right" type="box" pos="0.02 -0.018 -0.01" size="0.01 0.005 0.02" class="collision"/>
+            
+            <body name="moving_jaw" pos="0.02 0.02 -0.02" quat="0.707 0.707 0 0">
+              <joint axis="0 0 1" name="gripper" type="hinge" range="-0.17 1.75" class="sts3215"/>
+              <inertial pos="0 -0.03 0.02" mass="0.012" diaginertia="0.00001 0.00001 0.00001"/>
+              <geom type="box" size="0.005 0.015 0.01" pos="0 -0.01 0" class="visual"/>
+              <geom type="box" size="0.005 0.015 0.01" pos="0 -0.01 0" class="collision"/>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </body>
+</body>

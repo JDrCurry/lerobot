@@ -1,0 +1,64 @@
+<mujoco model="scene3">
+    <!-- Simplified SO101 robot inline -->
+    <compiler angle="radian" autolimits="true"/>
+    <default>
+      <default class="so101_simple">
+        <joint damping="1" frictionloss="0.1" armature="0.005"/>
+        <position kp="50"/>
+        <default class="visual">
+          <geom contype="0" conaffinity="0" group="2" rgba="0.8 0.6 0.2 1"/>
+        </default>
+        <default class="collision">
+          <geom group="3" friction="1.5 1.5 1.5" condim="4"/>
+        </default>
+      </default>
+    </default>
+    <default>
+      <default class="sts3215">
+        <joint damping="0.60" frictionloss="0.052" armature="0.028"/>
+        <position kp="17.8"/>
+      </default>
+    </default>
+    
+    <option timestep="0.002" gravity="0 0 -9.81" />
+
+    <visual>
+        <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0 0 0" />
+        <rgba haze="0.15 0.25 0.35 1" />
+        <global azimuth="160" elevation="-20" />
+    </visual>
+
+    <asset>
+        <texture name="colored_ground" type="2d" builtin="checker" rgb1="0.1 0.6 0.1" rgb2="0.1 0.1 0.6" width="256" height="256" />
+        <material name="colored_ground" texture="colored_ground" texrepeat="8 8" />
+    </asset>
+
+    <worldbody>
+        <light pos="0 0 3" dir="0 0 -1" />
+        <body name="floor">
+            <geom name="floor_geom" pos="0 0 0" size="1 1 0.01" type="plane" material="colored_ground" />
+        </body>
+
+        <!-- Include robot worldbody/body content -->
+        <include file="/home/b760m/workspace/lerobot/src/lerobot/so101_body.xml" />
+
+        <!-- 可交互的 cube，参考 push_cube_loop 的参数 -->
+        <body name="cube" pos="0.25 0.05 0.02">
+            <freejoint name="cube" />
+            <inertial pos="0 0 0" mass="0.05" diaginertia="0.00001125 0.00001125 0.00001125" />
+            <geom name="cube_geom" type="box" pos="0 0 0" size="0.015 0.015 0.015" friction="1.5 1.5 1.5" condim="4" rgba="0.8 0.1 0.1 1" />
+        </body>
+
+        <camera name="camera_front" pos="0.25 0.8 0.3" xyaxes="-0.98 0.2 0 -0.05 -0.3 0.95" />
+        <camera name="camera_top" pos="0 0.2 0.9" euler="-90 0 0" mode="fixed" />
+    </worldbody>
+    
+    <actuator>
+      <position class="sts3215" name="shoulder_pan" joint="shoulder_pan" forcerange="-3.35 3.35" ctrlrange="-1.91986 1.91986"/>
+      <position class="sts3215" name="shoulder_lift" joint="shoulder_lift" forcerange="-3.35 3.35" ctrlrange="-1.74533 1.74533"/>
+      <position class="sts3215" name="elbow_flex" joint="elbow_flex" forcerange="-3.35 3.35" ctrlrange="-1.69 1.69"/>
+      <position class="sts3215" name="wrist_flex" joint="wrist_flex" forcerange="-3.35 3.35" ctrlrange="-1.65806 1.65806"/>
+      <position class="sts3215" name="wrist_roll" joint="wrist_roll" forcerange="-3.35 3.35" ctrlrange="-2.74385 2.84121"/>
+      <position class="sts3215" name="gripper" joint="gripper" forcerange="-3.35 3.35" ctrlrange="-0.17453 1.74533"/>
+    </actuator>
+</mujoco>

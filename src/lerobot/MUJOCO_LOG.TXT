@@ -1,0 +1,15 @@
+Fri Sep 19 17:44:13 2025
+WARNING: File size over 2GB is not supported. File: '/home/b760m/workspace/mujoco/Simulation/SO101'
+
+Sat Sep 27 23:42:17 2025
+WARNING: Nan, Inf or huge value in QACC at DOF 24. The simulation is unstable. Time = 0.8080.
+
+Sat Sep 27 23:43:09 2025
+WARNING: Nan, Inf or huge value in QACC at DOF 24. The simulation is unstable. Time = 0.8080.
+
+Sat Sep 27 23:43:43 2025
+WARNING: Nan, Inf or huge value in QACC at DOF 24. The simulation is unstable. Time = 0.8080.
+
+Sat Sep 27 23:44:20 2025
+WARNING: Nan, Inf or huge value in QACC at DOF 24. The simulation is unstable. Time = 0.8080.
+

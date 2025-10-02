@@ -1,0 +1,28 @@
+<!-- Simplified SO101 robot using basic geometries instead of meshes -->
+<compiler angle="radian" autolimits="true"/>
+<default>
+  <default class="so101_simple">
+    <joint damping="1" frictionloss="0.1" armature="0.005"/>
+    <position kp="50"/>
+    <default class="visual">
+      <geom contype="0" conaffinity="0" group="2" rgba="0.8 0.6 0.2 1"/>
+    </default>
+    <default class="collision">
+      <geom group="3" friction="1.5 1.5 1.5" condim="4"/>
+    </default>
+  </default>
+</default>
+<default>
+  <default class="sts3215">
+    <joint damping="0.60" frictionloss="0.052" armature="0.028"/>
+    <position kp="17.8"/>
+  </default>
+</default>
+<actuator>
+  <position class="sts3215" name="shoulder_pan" joint="shoulder_pan" forcerange="-3.35 3.35" ctrlrange="-1.91986 1.91986"/>
+  <position class="sts3215" name="shoulder_lift" joint="shoulder_lift" forcerange="-3.35 3.35" ctrlrange="-1.74533 1.74533"/>
+  <position class="sts3215" name="elbow_flex" joint="elbow_flex" forcerange="-3.35 3.35" ctrlrange="-1.69 1.69"/>
+  <position class="sts3215" name="wrist_flex" joint="wrist_flex" forcerange="-3.35 3.35" ctrlrange="-1.65806 1.65806"/>
+  <position class="sts3215" name="wrist_roll" joint="wrist_roll" forcerange="-3.35 3.35" ctrlrange="-2.74385 2.84121"/>
+  <position class="sts3215" name="gripper" joint="gripper" forcerange="-3.35 3.35" ctrlrange="-0.17453 1.74533"/>
+</actuator>
