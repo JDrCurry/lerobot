@@ -32,6 +32,41 @@ python record_simulation.py \
     --dataset.episode_time_s=10 \
     --dataset.reset_time_s=10
 ```
+# mj-2025-10-3
+python record_simulation.py \
+    --robot.type=my_custom_robot \
+    --robot.host=127.0.0.1 \
+    --robot.observation_port=65435 \
+    --robot.articulation_port=65433 \
+    --robot.id=my_awesome_follower_arm \
+    --robot.cameras='{wrist: {type: opencv, index_or_path: 0, width: 640, height: 480, fps: 30}, front: {type: opencv, index_or_path: 2, width: 640, height: 480, fps: 30}}' \
+    --teleop.type=so101_leader \
+    --teleop.port=/dev/ttyACM0 \
+    --display_data=true \
+    --dataset.repo_id=set-mj-2025-10-3/ \
+    --dataset.num_episodes=50 \
+    --dataset.single_task="Pick up the black pen and place it into the bowl" \
+    --dataset.push_to_hub=false \
+    --dataset.episode_time_s=5 \
+    --dataset.reset_time_s=5
+
+python record_simulation.py \
+    --robot.type=my_custom_robot \
+    --robot.host=127.0.0.1 \
+    --robot.observation_port=65435 \
+    --robot.articulation_port=65433 \
+    --robot.id=my_awesome_follower_arm \
+    --robot.cameras='{wrist: {type: opencv, index_or_path: 0, width: 640, height: 480, fps: 30}, front: {type: opencv, index_or_path: 2, width: 640, height: 480, fps: 30}, side: {type: opencv, index_or_path: 1, width: 640, height: 480, fps: 30}}' \
+    --teleop.type=so101_leader \
+    --teleop.port=/dev/ttyACM0 \
+    --display_data=true \
+    --dataset.repo_id=777/ \
+    --dataset.num_episodes=50 \
+    --dataset.single_task="Pick up the black pen and place it into the bowl" \
+    --dataset.push_to_hub=false \
+    --dataset.episode_time_s=5 \
+    --dataset.reset_time_s=5
+
 """
 
 import logging
@@ -40,9 +75,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from pprint import pformat
 import numpy as np
-from lerobot.cameras import (  # noqa: F401
-    CameraConfig,  # noqa: F401
-)
+from lerobot.cameras import CameraConfig
 from lerobot.cameras.opencv.configuration_opencv import OpenCVCameraConfig  # noqa: F401
 from lerobot.cameras.realsense.configuration_realsense import RealSenseCameraConfig  # noqa: F401
 from lerobot.configs import parser
@@ -55,7 +88,7 @@ from lerobot.policies.factory import make_policy
 from lerobot.policies.pretrained import PreTrainedPolicy
 
 
-from robots.my_custom_follower.config_my_custom_robot import MyCustomRobotConfig
+from lerobot.robots.my_custom_follower.config_my_custom_robot import MyCustomRobotConfig
 
 from lerobot.robots import (  # noqa: F401
     Robot,
@@ -221,7 +254,23 @@ def record_loop(
             events["exit_early"] = False
             break
 
+        # Check if recording is paused
+        if events["pause_recording"]:
+            print("录制已暂停，按空格键继续...")
+            # Still send actions to keep simulation synchronized, but don't save data
+            sent_action = robot.send_action(action)
+            # Skip the rest of the loop (don't save to dataset, don't update timestamp)
+            dt_s = time.perf_counter() - start_loop_t
+            busy_wait(1 / fps - dt_s)
+            continue
+
         observation = robot.get_observation()
+
+        # TODO:: bgr和rgb的确定
+        import cv2
+        for cam_name in robot.cameras.keys():
+            if cam_name in observation and observation[cam_name] is not None:
+                observation[cam_name] = cv2.cvtColor(observation[cam_name], cv2.COLOR_BGR2RGB)
 
         # print(observation)
 
@@ -261,6 +310,19 @@ def record_loop(
         # so action actually sent is saved in the dataset.
 
         # print(f"Action: {action}")
+
+        # teleop_offset(action)
+        # action["shoulder_pan.pos"] -= -0.0612
+        # action["shoulder_lift.pos"] -= 0.0175
+        # action["elbow_flex.pos"] -= 0.112
+        # action["wrist_flex.pos"] -= 0.0447
+        # action["wrist_roll.pos"] -= 0.35
+        # # 夹爪模型安装孔位与leader不同，但与follower相同，要再偏置0.795
+        # # action[5] -= 0.948 - 0.795
+        # action["gripper.pos"] = -5
+
+        # print(f"发送的动作: {action}")
+
         sent_action = robot.send_action(action)
 
         if dataset is not None:
@@ -333,7 +395,8 @@ def record(cfg: RecordConfig) -> LeRobotDataset:
     with VideoEncodingManager(dataset):
         recorded_episodes = 0
         while recorded_episodes < cfg.dataset.num_episodes and not events["stop_recording"]:
-            log_say(f"Recording episode {dataset.num_episodes}", cfg.play_sounds)
+            # 绿色打印当前录制集数
+            log_say(f"\033[92m 开始录制 episode {dataset.num_episodes}！\033[0m", cfg.play_sounds)
             record_loop(
                 robot=robot,
                 events=events,
@@ -346,12 +409,13 @@ def record(cfg: RecordConfig) -> LeRobotDataset:
                 display_data=cfg.display_data,
             )
 
-            # Execute a few seconds without recording to give time to manually reset the environment
-            # Skip reset for the last episode to be recorded
+            # 执行几秒不录制用于手动重置环境，最后一集跳过
+            # 按下 r 键可重新录制当前 episode（见下方 rerecord 逻辑）
             if not events["stop_recording"] and (
                 (recorded_episodes < cfg.dataset.num_episodes - 1) or events["rerecord_episode"]
             ):
-                log_say("Reset the environment", cfg.play_sounds)
+                # 蓝色打印重置提示
+                log_say("\033[94m 重置环境！Reset the environment！\033[0m", cfg.play_sounds)
                 record_loop(
                     robot=robot,
                     events=events,
@@ -362,8 +426,10 @@ def record(cfg: RecordConfig) -> LeRobotDataset:
                     display_data=cfg.display_data,
                 )
 
+            # 按下 r 键会触发 events["rerecord_episode"]，重新录制当前 episode
+            # 你可以在录制过程中按 r 键来重新录制本集
             if events["rerecord_episode"]:
-                log_say("Re-record episode", cfg.play_sounds)
+                log_say("Re-record episode (按下 r 键触发)", cfg.play_sounds)
                 events["rerecord_episode"] = False
                 events["exit_early"] = False
                 dataset.clear_episode_buffer()
